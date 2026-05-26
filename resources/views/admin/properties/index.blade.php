@@ -104,7 +104,7 @@
                                     <i class="fas fa-edit text-xs"></i>
                                 </a>
                                 <form action="{{ route('admin.properties.destroy', $property) }}" method="POST" 
-                                      onsubmit="return confirm('Hapus properti ini? Tindakan tidak dapat dibatalkan.')">
+                                      data-confirm="Hapus properti ini? Tindakan tidak dapat dibatalkan.">
                                     @csrf @method('DELETE')
                                     <button type="submit" title="Hapus"
                                             class="w-8 h-8 bg-gray-700 hover:bg-red-500/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-all">

@@ -32,14 +32,17 @@
             <p class="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-3 px-2">Menu Utama</p>
             
             @php
+            $isSuperAdmin = auth()->user()->isSuperAdmin();
             $navItems = [
                 ['route' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'Dashboard'],
                 ['route' => 'admin.properties.index', 'icon' => 'fa-building', 'label' => 'Properti'],
-                ['route' => 'admin.categories.index', 'icon' => 'fa-tags', 'label' => 'Kategori'],
-                ['route' => 'admin.testimonials.index', 'icon' => 'fa-star', 'label' => 'Testimoni'],
-                ['route' => 'admin.users.index', 'icon' => 'fa-users', 'label' => 'Pengguna'],
-                ['route' => 'admin.contacts.index', 'icon' => 'fa-envelope', 'label' => 'Pesan Masuk'],
             ];
+            if ($isSuperAdmin) {
+                $navItems[] = ['route' => 'admin.categories.index', 'icon' => 'fa-tags', 'label' => 'Kategori'];
+                $navItems[] = ['route' => 'admin.testimonials.index', 'icon' => 'fa-star', 'label' => 'Testimoni'];
+                $navItems[] = ['route' => 'admin.users.index', 'icon' => 'fa-users', 'label' => 'Pengguna'];
+            }
+            $navItems[] = ['route' => 'admin.contacts.index', 'icon' => 'fa-envelope', 'label' => 'Pesan Masuk'];
             @endphp
 
             @foreach($navItems as $item)
@@ -49,7 +52,15 @@
                 <i class="fas {{ $item['icon'] }} w-5 text-center {{ request()->routeIs($item['route']) ? 'text-gold' : '' }}"></i>
                 {{ $item['label'] }}
                 @if($item['route'] === 'admin.contacts.index')
-                    @php $unread = App\Models\Contact::where('status','unread')->count(); @endphp
+                    @php
+                    $unreadQuery = App\Models\Contact::where('status','unread');
+                    if (!auth()->user()->isSuperAdmin()) {
+                        $unreadQuery->whereHas('property', function ($q) {
+                            $q->where('user_id', auth()->id());
+                        });
+                    }
+                    $unread = $unreadQuery->count();
+                    @endphp
                     @if($unread > 0)
                     <span class="ml-auto bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">{{ $unread }}</span>
                     @endif
@@ -80,7 +91,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="font-medium text-white text-sm truncate">{{ auth()->user()->name }}</p>
-                    <p class="text-gray-400 text-xs">Administrator</p>
+                    <p class="text-gray-400 text-xs">{{ auth()->user()->isSuperAdmin() ? 'Super Admin' : 'Penjual Properti' }}</p>
                 </div>
             </div>
         </div>
@@ -104,9 +115,17 @@
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.contacts.index') }}" class="relative p-2 text-gray-400 hover:text-white transition-colors">
                     <i class="fas fa-bell"></i>
-                    @php $unread = App\Models\Contact::where('status','unread')->count(); @endphp
-                    @if($unread > 0)
-                    <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">{{ $unread }}</span>
+                    @php
+                    $unreadQueryTop = App\Models\Contact::where('status','unread');
+                    if (!auth()->user()->isSuperAdmin()) {
+                        $unreadQueryTop->whereHas('property', function ($q) {
+                            $q->where('user_id', auth()->id());
+                        });
+                    }
+                    $unreadTop = $unreadQueryTop->count();
+                    @endphp
+                    @if($unreadTop > 0)
+                    <span class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">{{ $unreadTop }}</span>
                     @endif
                 </a>
                 <div class="w-px h-5 bg-gray-700"></div>

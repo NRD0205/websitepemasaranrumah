@@ -42,23 +42,26 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('properties/images/{image}', [AdminPropertyController::class, 'destroyImage'])->name('properties.images.destroy');
     Route::post('properties/images/{image}/primary', [AdminPropertyController::class, 'setPrimaryImage'])->name('properties.images.primary');
 
-    Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
-    Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
-    Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-    Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
-
-    Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
-    Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
-    Route::put('testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('testimonials.update');
-    Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
-
-    Route::get('users', [UserController::class, 'index'])->name('users.index');
-    Route::post('users/{user}/toggle-admin', [UserController::class, 'toggleAdmin'])->name('users.toggle-admin');
-    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-
     Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::get('contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
     Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+
+    // Super Admin Only Routes
+    Route::middleware(['super_admin'])->group(function () {
+        Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+        Route::get('testimonials', [TestimonialController::class, 'index'])->name('testimonials.index');
+        Route::post('testimonials', [TestimonialController::class, 'store'])->name('testimonials.store');
+        Route::put('testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('testimonials.update');
+        Route::delete('testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::post('users/{user}/update-role', [UserController::class, 'updateRole'])->name('users.update-role');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
 });
 
 require __DIR__ . '/auth.php';

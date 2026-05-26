@@ -70,7 +70,7 @@
                         <i class="fab fa-whatsapp"></i> WhatsApp
                     </a>
                     @endif
-                    <form action="{{ route('admin.contacts.destroy', $contact) }}" method="POST" onsubmit="return confirm('Hapus pesan ini?')" class="ml-auto">
+                    <form action="{{ route('admin.contacts.destroy', $contact) }}" method="POST" data-confirm="Hapus pesan ini?" class="ml-auto">
                         @csrf @method('DELETE')
                         <button class="px-4 py-2.5 bg-gray-700 hover:bg-red-500/20 text-gray-400 hover:text-red-400 rounded-xl transition-all">
                             <i class="fas fa-trash mr-1"></i> Hapus

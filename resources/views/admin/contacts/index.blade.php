@@ -69,7 +69,7 @@
                                    class="w-8 h-8 bg-gray-700 hover:bg-blue-500/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-blue-400 transition-all">
                                     <i class="fas fa-eye text-xs"></i>
                                 </a>
-                                <form action="{{ route('admin.contacts.destroy', $contact) }}" method="POST" onsubmit="return confirm('Hapus pesan ini?')">
+                                <form action="{{ route('admin.contacts.destroy', $contact) }}" method="POST" data-confirm="Hapus pesan ini?">
                                     @csrf @method('DELETE')
                                     <button class="w-8 h-8 bg-gray-700 hover:bg-red-500/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-all">
                                         <i class="fas fa-trash text-xs"></i>

@@ -12,6 +12,12 @@ class ContactController extends Controller
     {
         $query = Contact::with('property')->latest();
 
+        if (!auth()->user()->isSuperAdmin()) {
+            $query->whereHas('property', function ($q) {
+                $q->where('user_id', auth()->id());
+            });
+        }
+
         if ($request->status) {
             $query->where('status', $request->status);
         }
@@ -23,6 +29,9 @@ class ContactController extends Controller
 
     public function show(Contact $contact)
     {
+        if (!auth()->user()->isSuperAdmin() && $contact->property && $contact->property->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk melihat pesan ini.');
+        }
         $contact->update(['status' => 'read']);
         $contact->load('property');
         return view('admin.contacts.show', compact('contact'));
@@ -30,6 +39,9 @@ class ContactController extends Controller
 
     public function destroy(Contact $contact)
     {
+        if (!auth()->user()->isSuperAdmin() && $contact->property && $contact->property->user_id !== auth()->id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk menghapus pesan ini.');
+        }
         $contact->delete();
         return back()->with('success', 'Pesan berhasil dihapus.');
     }

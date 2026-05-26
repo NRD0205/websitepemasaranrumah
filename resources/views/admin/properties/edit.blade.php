@@ -187,7 +187,7 @@
                             </form>
                             @endif
                             <form action="{{ route('admin.properties.images.destroy', $image) }}" method="POST"
-                                  onsubmit="return confirm('Hapus foto ini?')"
+                                  data-confirm="Hapus foto ini?"
                                   class="absolute top-1 right-1 opacity-0 group-hover:opacity-100">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full text-xs">

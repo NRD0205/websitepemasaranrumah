@@ -32,14 +32,17 @@
             <p class="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-3 px-2">Menu Utama</p>
             
             @php
+            $isSuperAdmin = auth()->user()->isSuperAdmin();
             $navItems = [
                 ['route' => 'admin.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'Dashboard'],
                 ['route' => 'admin.properties.index', 'icon' => 'fa-building', 'label' => 'Properti'],
-                ['route' => 'admin.categories.index', 'icon' => 'fa-tags', 'label' => 'Kategori'],
-                ['route' => 'admin.testimonials.index', 'icon' => 'fa-star', 'label' => 'Testimoni'],
-                ['route' => 'admin.users.index', 'icon' => 'fa-users', 'label' => 'Pengguna'],
-                ['route' => 'admin.contacts.index', 'icon' => 'fa-envelope', 'label' => 'Pesan Masuk'],
             ];
+            if ($isSuperAdmin) {
+                $navItems[] = ['route' => 'admin.categories.index', 'icon' => 'fa-tags', 'label' => 'Kategori'];
+                $navItems[] = ['route' => 'admin.testimonials.index', 'icon' => 'fa-star', 'label' => 'Testimoni'];
+                $navItems[] = ['route' => 'admin.users.index', 'icon' => 'fa-users', 'label' => 'Pengguna'];
+            }
+            $navItems[] = ['route' => 'admin.contacts.index', 'icon' => 'fa-envelope', 'label' => 'Pesan Masuk'];
             @endphp
 
             @foreach($navItems as $item)
@@ -89,6 +92,22 @@
     <!-- Mobile Overlay -->
     <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 py-6 bg-black/40">
+        <div class="max-w-sm w-full bg-gray-900 border border-gray-800 rounded-3xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-800">
+                <h2 class="text-base font-semibold text-white" id="confirm-modal-title">Konfirmasi</h2>
+            </div>
+            <div class="px-5 py-4">
+                <p class="text-gray-300 text-sm" id="confirm-modal-message">Apakah Anda yakin ingin melanjutkan?</p>
+            </div>
+            <div class="px-5 pb-5 pt-2 flex items-center justify-end gap-3">
+                <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl bg-gray-800 text-gray-300 hover:bg-gray-700 transition">Batal</button>
+                <button id="confirm-modal-yes" type="button" class="px-4 py-2 rounded-xl bg-gold text-black font-semibold hover:bg-yellow-400 transition">Ya, hapus</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Content -->
     <div class="lg:ml-64 min-h-screen flex flex-col">
         <!-- Top Bar -->
@@ -131,5 +150,50 @@
             {{ $slot }}
         </main>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var confirmModal = document.getElementById('confirm-modal');
+            var confirmTitle = document.getElementById('confirm-modal-title');
+            var confirmMessage = document.getElementById('confirm-modal-message');
+            var confirmYes = document.getElementById('confirm-modal-yes');
+            var confirmCancel = document.getElementById('confirm-modal-cancel');
+            var activeForm = null;
+
+            function closeModal() {
+                confirmModal.classList.add('hidden');
+                activeForm = null;
+            }
+
+            function openModal(message, title, form) {
+                confirmTitle.textContent = title || 'Konfirmasi';
+                confirmMessage.textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
+                activeForm = form;
+                confirmModal.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    var message = form.getAttribute('data-confirm');
+                    var title = form.getAttribute('data-confirm-title') || 'Konfirmasi';
+                    openModal(message, title, form);
+                });
+            });
+
+            confirmYes.addEventListener('click', function () {
+                if (activeForm) {
+                    activeForm.submit();
+                }
+            });
+
+            confirmCancel.addEventListener('click', closeModal);
+            confirmModal.addEventListener('click', function (event) {
+                if (event.target === confirmModal) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
 </body>
 </html>

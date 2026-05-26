@@ -17,9 +17,15 @@ class PropertyController extends Controller
     {
         $query = Property::with(['category', 'images'])->latest();
 
+        if (!Auth::user()->isSuperAdmin()) {
+            $query->where('user_id', Auth::id());
+        }
+
         if ($request->search) {
-            $query->where('title', 'like', "%{$request->search}%")
+            $query->where(function ($q) use ($request) {
+                $q->where('title', 'like', "%{$request->search}%")
                   ->orWhere('city', 'like', "%{$request->search}%");
+            });
         }
 
         if ($request->status) {
@@ -115,6 +121,9 @@ class PropertyController extends Controller
 
     public function edit(Property $property)
     {
+        if (!Auth::user()->isSuperAdmin() && $property->user_id !== Auth::id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk mengedit properti ini.');
+        }
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $property->load('images');
         return view('admin.properties.edit', compact('property', 'categories'));
@@ -122,6 +131,9 @@ class PropertyController extends Controller
 
     public function update(Request $request, Property $property)
     {
+        if (!Auth::user()->isSuperAdmin() && $property->user_id !== Auth::id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk memperbarui properti ini.');
+        }
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'title' => ['required', 'string', 'max:255'],
@@ -192,6 +204,9 @@ class PropertyController extends Controller
 
     public function destroy(Property $property)
     {
+        if (!Auth::user()->isSuperAdmin() && $property->user_id !== Auth::id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk menghapus properti ini.');
+        }
         foreach ($property->images as $image) {
             Storage::disk('public')->delete($image->image_path);
         }
@@ -203,6 +218,9 @@ class PropertyController extends Controller
 
     public function destroyImage(PropertyImage $image)
     {
+        if (!Auth::user()->isSuperAdmin() && $image->property->user_id !== Auth::id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk menghapus gambar ini.');
+        }
         Storage::disk('public')->delete($image->image_path);
         $image->delete();
 
@@ -211,6 +229,9 @@ class PropertyController extends Controller
 
     public function setPrimaryImage(PropertyImage $image)
     {
+        if (!Auth::user()->isSuperAdmin() && $image->property->user_id !== Auth::id()) {
+            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk mengubah gambar utama ini.');
+        }
         PropertyImage::where('property_id', $image->property_id)
             ->update(['is_primary' => false]);
         $image->update(['is_primary' => true]);

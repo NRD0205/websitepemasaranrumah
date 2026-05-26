@@ -27,7 +27,7 @@
                             <i class="fas fa-edit text-xs"></i>
                         </button>
                         @if($category->properties_count === 0)
-                        <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Hapus kategori ini?')">
+                        <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" data-confirm="Hapus kategori ini?">
                             @csrf @method('DELETE')
                             <button class="w-8 h-8 bg-gray-700 hover:bg-red-500/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-all">
                                 <i class="fas fa-trash text-xs"></i>

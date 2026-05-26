@@ -39,31 +39,43 @@
                             <span class="text-gray-300 text-sm">{{ $user->email }}</span>
                         </td>
                         <td class="px-4 py-4 text-center">
-                            <span class="text-xs px-2.5 py-1 rounded-full {{ $user->is_admin ? 'bg-gold/20 text-gold' : 'bg-gray-500/20 text-gray-400' }}">
-                                {{ $user->is_admin ? 'Admin' : 'User' }}
+                            @if($user->role === 'super_admin')
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-red-500/20 text-red-400 font-semibold border border-red-500/30">
+                                Super Admin
                             </span>
+                            @elseif($user->role === 'seller')
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-400 font-semibold border border-blue-500/30">
+                                Penjual
+                            </span>
+                            @else
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-gray-500/20 text-gray-400 font-semibold border border-gray-800">
+                                Pembeli
+                            </span>
+                            @endif
                         </td>
                         <td class="px-4 py-4 text-center hidden lg:table-cell">
                             <span class="text-gray-400 text-sm">{{ $user->created_at->format('d M Y') }}</span>
                         </td>
                         <td class="px-4 py-4">
-                            <div class="flex items-center justify-center gap-2">
+                            <div class="flex items-center justify-center gap-3">
                                 @if($user->id !== auth()->id())
-                                <form action="{{ route('admin.users.toggle-admin', $user) }}" method="POST">
+                                <form action="{{ route('admin.users.update-role', $user) }}" method="POST" class="flex items-center gap-1.5">
                                     @csrf
-                                    <button type="submit" title="{{ $user->is_admin ? 'Jadikan User' : 'Jadikan Admin' }}"
-                                            class="w-8 h-8 bg-gray-700 hover:bg-gold/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-gold transition-all">
-                                        <i class="fas {{ $user->is_admin ? 'fa-user' : 'fa-crown' }} text-xs"></i>
-                                    </button>
+                                    <select name="role" onchange="this.form.submit()" 
+                                            class="px-2 py-1 bg-gray-800 border border-gray-700 rounded-lg text-xs text-gray-300 focus:outline-none focus:border-gold cursor-pointer transition-colors">
+                                        <option value="buyer" {{ $user->role === 'buyer' ? 'selected' : '' }}>Pembeli</option>
+                                        <option value="seller" {{ $user->role === 'seller' ? 'selected' : '' }}>Penjual</option>
+                                        <option value="super_admin" {{ $user->role === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                                    </select>
                                 </form>
-                                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" onsubmit="return confirm('Hapus pengguna ini?')">
+                                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" data-confirm="Hapus pengguna ini?">
                                     @csrf @method('DELETE')
-                                    <button class="w-8 h-8 bg-gray-700 hover:bg-red-500/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-all">
+                                    <button class="w-8 h-8 bg-gray-750 hover:bg-red-500/20 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-400 transition-all" title="Hapus Pengguna">
                                         <i class="fas fa-trash text-xs"></i>
                                     </button>
                                 </form>
                                 @else
-                                <span class="text-gray-600 text-xs">Anda</span>
+                                <span class="text-gold text-xs font-semibold bg-gold/10 px-2.5 py-1 rounded-lg border border-gold/20">Anda</span>
                                 @endif
                             </div>
                         </td>

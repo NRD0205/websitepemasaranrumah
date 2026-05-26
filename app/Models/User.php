@@ -15,12 +15,27 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'password', 'phone', 'avatar', 'is_admin', 'address',
+        'name', 'email', 'password', 'phone', 'avatar', 'is_admin', 'role', 'address',
     ];
 
     public function isAdmin(): bool
     {
-        return (bool) $this->is_admin;
+        return in_array($this->role, ['super_admin', 'seller']);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function isSeller(): bool
+    {
+        return $this->role === 'seller';
+    }
+
+    public function isBuyer(): bool
+    {
+        return $this->role === 'buyer';
     }
 
     public function properties(): HasMany

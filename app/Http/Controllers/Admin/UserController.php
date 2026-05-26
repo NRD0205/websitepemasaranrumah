@@ -22,12 +22,29 @@ class UserController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    public function toggleAdmin(User $user)
+    public function updateRole(Request $request, User $user)
     {
-        $user->update(['is_admin' => !$user->is_admin]);
-        $status = $user->is_admin ? 'Admin' : 'User';
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat mengubah role Anda sendiri.');
+        }
 
-        return back()->with('success', "Status pengguna berhasil diubah menjadi {$status}.");
+        $request->validate([
+            'role' => ['required', 'string', 'in:super_admin,seller,buyer'],
+        ]);
+
+        $role = $request->role;
+        $user->update([
+            'role' => $role,
+            'is_admin' => in_array($role, ['super_admin', 'seller']),
+        ]);
+
+        $roleNames = [
+            'super_admin' => 'Super Admin',
+            'seller' => 'Penjual Properti',
+            'buyer' => 'Pembeli Rumah',
+        ];
+
+        return back()->with('success', "Role pengguna {$user->name} berhasil diubah menjadi {$roleNames[$role]}.");
     }
 
     public function destroy(User $user)

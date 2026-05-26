@@ -30,7 +30,7 @@
                     <button @click="editing = !editing" class="px-3 py-1.5 bg-gray-700 hover:bg-gold/20 text-gray-400 hover:text-gold rounded-lg text-sm transition-all">
                         <i class="fas fa-edit mr-1"></i> Edit
                     </button>
-                    <form action="{{ route('admin.testimonials.destroy', $testimonial) }}" method="POST" onsubmit="return confirm('Hapus testimoni ini?')">
+                    <form action="{{ route('admin.testimonials.destroy', $testimonial) }}" method="POST" data-confirm="Hapus testimoni ini?">
                         @csrf @method('DELETE')
                         <button class="px-3 py-1.5 bg-gray-700 hover:bg-red-500/20 text-gray-400 hover:text-red-400 rounded-lg text-sm transition-all">
                             <i class="fas fa-trash mr-1"></i> Hapus
